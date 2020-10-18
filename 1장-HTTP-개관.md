@@ -217,3 +217,17 @@ HTTP/FTP gateway는 FTP URI에 대한 HTTP 요청을 받아들인 뒤, FTP 프�
 
 
 ## 8.4 Tunnel
+Tunnel은 두 connection 사이에서 raw data를 열어보지 않고 그대로 전달해주는 HTTP application이다. HTTP tunnel은 주로 비 HTTP 데이터를 하나 이상의 HTTP 연결을 통해 그대로 전송해주기 위해 사용된다. 
+
+HTTP Tunnel을 활용하는 대표적인 예로, 암호화된 SSL 트래픽을 HTTP connection으로 전송함으로써 웹 트래픽만 허용하는 사내 방화벽을 통과시키는 것이 있다. 그림 1-14에 묘사된 바와 같이, 우선 HTTP/SSL tunnel은 HTTP 요청을 받아들여 목적지의 주소와 port 번호로 connection을 맺는다. 이후부터는 암호화된 SSL 트래픽을 HTTP 채널을 통해 목적지 서버로 전송할 수 있게 된다.
+
+![http tunnel](https://user-images.githubusercontent.com/41356074/96368733-89375600-1190-11eb-8c8d-1a2745f7f2c5.jpg)
+
+
+## 8.5 Agent
+사용자 agent는 사용자를 위해 HTTP 요청을 만들어주는 클라이언트 프로그램이다. 웹 요청을 만드는 application은 뭐든 HTTP agent이다. 지금까지 우리는 한 가지 종류의 HTTP agent, 즉 웹 브라우저에 대해서만 얘기했다. 그러나 사용자 agent에는 여러 가지 종류가 더 있다.
+
+예를 들어, 사람의 통제 없이 스스로 웹을 돌아다니며 HTTP transaction을 일으키고 콘텐츠를 받아오는 자동화된 사용자 agent가 있다. 이들 자동화된 agent는 보통 '스파이더'나 '웹로봇'과 같이 다채로운 이름을 갖고 있다. 스파이더는 웹을 돌아다니며, 검색엔진의 데이터베이스나 가격 비교 로봇을 위한 제품 카탈로그와 같은 유용한 웹 콘텐츠 보관소를 만든다. 
+
+![http agent](https://user-images.githubusercontent.com/41356074/96368813-25f9f380-1191-11eb-95f8-1d1bc988d00f.jpg)
+
