@@ -156,6 +156,64 @@ HTTP 메시지는 단순한 줄 단위의 문자열이다. 이진 형식이 아�
 여기에서는 어떻게 메시지가 TCP(Transmission Control Protocol) connection을 통해 한 곳에서 다른 곳으로 옮겨가는지 다룬다.
 
 ## 6.1 TCP/IP
- 
+HTTP는 application layer 프로토콜이다. HTTP는 네트워크 통신의 핵심적인 세부 사항에 대해 신경 쓰지 않는다. 대신 대중적이고 신뢰성 있는 인터넷 전송 프로토콜인 TCP/IP에게 맡긴다. TCP는 다음을 제공한다.
+* 오류 없는 데이터 전송
+* 순서에 맞는 전달(데이터는 언제나 보낸 순서대로 도착한다)
+* 조각나지 않는 데이터 스트림(언제든 어떤 크기로든 보낼 수 있다)
+
+인터넷 자체가 TCP/IP에 기초한다. TCP/IP는 TCP와 IP가 층을 이루는, 패킷 교환 네트워크 프로토콜의 집합이다. TCP/IP는 각 네트워크와 하드웨어의 특성을 숨기고, 어떤 종류의 컴퓨터나 네트워크든 서로 신뢰성 있는 의사소통을 하게 해준다. 
+
+일단 TCP connection이 맺어지면, 클라이언트와 서버 컴퓨터 간에 교환되는 메시지가 없어지거나, 손상되거나, 순서가 뒤바뀌어 수신되는 일은 결코 없다. 네트워크 개념 상, HTTP 프로토콜은 TCP 위의 계층이다. HTTP는 자신의 메시지 데이터를 전송하기 위해 TCP를 사용한다. 이와 유사하게 TCP는 IP 위의 계층이다.
+
+![HTTP network protocol stack](https://user-images.githubusercontent.com/41356074/96366334-1cb55a80-1182-11eb-8625-39ed45e4ebb7.jpg)
+
+## 6.2 접속, IP 주소, 포트 번호
+HTTP 클라이언트가 서버에 메시지를 전송할 수 있게 되기 전에, IP 주소와 port 번호를 통해 클라이언트와 서버 사이에 TCP/IP connection을 맺어야 한다. TCP에서는 서버 컴퓨터에 대한 IP 주소와 그 서버에서 실행 중인 프로그램이 사용 중인 port 번호가 필요하다. 
+
+HTTP 서버의 IP 주소와 port 번호를 어떻게 알아낼 수 있을까? URL을 이용하면 된다. 앞에서 URL이란 리소스에 대한 주소라고 언급했었다. 따라서 URL은 그 리소스를 가지고 있는 장비에 대한 IP 주소를 알려줄 수 있다. 다음은 몇 가지 URL 예시이다.
+
+| URL | 설명 |
+|-----|------|
+| http://207.200.83.29:80/index.html | IP 주소: 207.200.83.29, port 번호: 80 |
+| http://www.netscape.com:80/index.html | host 이름("www.netscape.com")은 DNS(Domain Name Service)라 불리는 장치를 통해 쉽게 IP로 변환 가능 |
+| http://www.netscape.com/index.html | port 번호가 없지만, HTTP URL에 port 번호가 빠진 경우에는 기본 값 80이라고 가정 가능 |
+
+IP 주소와 port 번호를 이용해 클라이언트는 TCP/IP로 쉽게 통신할 수 있다. 그림 1-10은 웹 브라우저가 어떻게 HTTP를 이용해 멀리 떨어진 곳에 있는 서버의 단순한 HTML 리소스를 사용자에게 보여주는지 묘사하고 있다. 순서는 다음과 같다.
+1. 웹 브라우저가 서버의 URL에서 호스트 이름 추출
+2. 웹 브라우저가 서버의 호스트 이름을 IP로 변환
+3. 웹 브라우저가 URL에서 port 번호를(있다면) 추출
+4. 웹 브라우저가 웹 서버와 TCP connection을 맺음
+5. 웹 브라우저가 웹 서버에 HTTP 요청 보냄
+6. 서버가 웹 브라우저에 HTTP 응답을 돌려줌
+7. connection이 닫히면, 웹 브라우저가 문서를 보여줌
+
+![Basic browser connection process](https://user-images.githubusercontent.com/41356074/96366728-70c13e80-1184-11eb-9f84-1d395e039139.jpg)
+
+# 8. 웹의 구성요소
+이 장에서, 우리는 웹 application(웹 브라우저와 웹 서버)이 기본적인 transaction을 구현하기 위해 어떻게 메시지를 주고 받는 지에 중점을 두었다. 인터넷과 상호작용 할 수 있는 웹 application은 많다. 이 절에서 우리는 여러 application에 대해 설명할 것이다. 
+
+## 8.1 proxy
+웹 보안, application 통합, 성능 최적화를 위한 중요한 구성 요소인 HTTP proxy 서버에 대해 알아보자.
+
+그림 1-11에서 보다시피, proxy는 클라이언트와 서버 사이에 위치하여, 클라이언트의 모든 HTTP 요청을 받아 서버에 전달한다(대개 요청을 수정한 뒤에). 이 application은 사용자를 위한 proxy로 동작하며 사용자를 대신해서 서버에 접근한다.
+
+proxy는 주로 보안을 위해 사용된다. 즉, 모든 웹 트래픽 흐름 속에서 신뢰할 만한 중개자 역할을 한다. 또한 proxy는 요청과 응답을 필터링 한다. 예를 들어, 회사에서 무언가를 다운 받을 때 application 바이러스를 검출하거나 초등학교 학생들에게서 성인 콘텐츠를 차단한다. 
+
+![proxies relay traffic between client and server](https://user-images.githubusercontent.com/41356074/96366911-9733a980-1185-11eb-918e-218071869eda.jpg)
+
+## 8.2 cache
+웹 cache와 cache proxy는 자신을 거쳐 가는 문서들 중 자주 찾는 것의 사본을 저장해 두는, 특별한 종류의 HTTP proxy 서버다. 다음번에 클라이언트가 같은 문서를 요청하면 그 cache가 갖고 있는 사본을 받을 수 있다. 
+
+![caching proxies keep local copies of popular documents to improve performance](https://user-images.githubusercontent.com/41356074/96367011-35277400-1186-11eb-9ca3-6dc8289c3202.jpg)
+
+클라이언트는 멀리 떨어진 웹 서버보다 근처의 cache에서 훨씬 더 빨리 문서를 다운 받을 수 있다. HTTP는 cache를 효율적으로 동작하게 하고 cache된 콘텐츠를 최신 버전으로 유지하면서 동시에 프라이버시도 보호하기 위한 많은 기능을 정의한다. 
+
+## 8.3 gateway
+gateway는 다른 서버들의 중개자로 동작하는 특별한 서버다. gateway는 주로 HTTP 트래픽을 다른 프로토콜로 변환하기 위해 사용된다. gateway는 언제나 스스로가 리소스를 가지고 있는 진짜 서버인 것처럼 요청을 다룬다. 클라이언트는 자신이 gateway와 통신하고 있음을 알아채지 못할 것이다.
+
+HTTP/FTP gateway는 FTP URI에 대한 HTTP 요청을 받아들인 뒤, FTP 프로토콜을 이용해 문서를 가져온다. 받아온 문서는 HTTP 메시지에 담겨 클라이언트에게 보낸다. 
+
+![HTTP FTP gateway](https://user-images.githubusercontent.com/41356074/96367134-e4644b00-1186-11eb-967c-3d4816e852c6.jpg)
 
 
+## 8.4 Tunnel
